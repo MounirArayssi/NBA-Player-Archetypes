@@ -1,0 +1,6 @@
+# Manual Basketball-Reference -> NBA.com player ID fixes.
+# bbref_id: from the BBRef player URL (e.g. jokicni01); nba_player_id: NBA.com PLAYER_ID.
+# Applies to every season. Fill from reports/unmatched_bbref.csv.
+bbref_id,nba_player_id,note
+ndiayha01,202380,Hamady N'Diaye (BBRef) = Hamady Ndiaye (NBA.com); 2013-14 SAC 14 G both
+cuiyo01,1642385,Cui Yongxi (BBRef) = Cui Cui (NBA.com); 2024-25 BKN 5 G both

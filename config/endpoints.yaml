@@ -1,0 +1,142 @@
+# Verified endpoint registry (Phase 1.1)
+# Verified against nba_api 1.12.0 source + live probes on 2026-12-01.
+# Probe results: reports/endpoint_probe.json  (re-run: python -m src.probe_endpoints)
+#
+# first_season = first regular season with usable data.
+# All calls use SeasonType "Regular Season". Rows are one per player per season;
+# traded players come back as ONE combined row tagged with their last team.
+
+datasets:
+
+  # ---------- General dashboards (LeagueDashPlayerStats) ----------
+  base_totals:
+    endpoint: LeagueDashPlayerStats
+    params: {measure_type_detailed_defense: Base, per_mode_detailed: Totals}
+    first_season: "2013-14"
+    purpose: 'true season minutes and games (MIN is per-100 in Per100 mode)'
+  base_per100:
+    endpoint: LeagueDashPlayerStats
+    params: {measure_type_detailed_defense: Base, per_mode_detailed: Per100Possessions}
+    first_season: "2013-14"
+    key_columns: [PTS, FGA, FG3A, FG3M, FTA, AST, TOV, STL, BLK, REB]
+  advanced:
+    endpoint: LeagueDashPlayerStats
+    params: {measure_type_detailed_defense: Advanced, per_mode_detailed: Totals}
+    first_season: "2013-14"
+    key_columns: [USG_PCT, AST_PCT, AST_TO, TS_PCT, EFG_PCT, REB_PCT, DREB_PCT, OREB_PCT, PACE, POSS]
+    note: 'BLK% / STL% are NOT here; compute from block/steal totals + possessions, or use Usage measure (PCT_BLK, PCT_STL = share of team totals)'
+  usage:
+    endpoint: LeagueDashPlayerStats
+    params: {measure_type_detailed_defense: Usage, per_mode_detailed: Totals}
+    first_season: "2013-14"
+  scoring:
+    endpoint: LeagueDashPlayerStats
+    params: {measure_type_detailed_defense: Scoring, per_mode_detailed: Totals}
+    first_season: "2013-14"
+    key_columns: [PCT_AST_FGM, PCT_UAST_FGM, PCT_AST_2PM, PCT_UAST_2PM, PCT_AST_3PM, PCT_UAST_3PM, PCT_FGA_3PT, PCT_PTS_PAINT]
+  misc:
+    endpoint: LeagueDashPlayerStats
+    params: {measure_type_detailed_defense: Misc, per_mode_detailed: Totals}
+    first_season: "2013-14"
+
+  # ---------- Shot locations ----------
+  shot_locations:
+    endpoint: LeagueDashPlayerShotLocations
+    params: {distance_range: "By Zone", per_mode_detailed: Totals}
+    first_season: "2013-14"
+    note: >
+      Two-level header. Zones: Restricted Area, In The Paint (Non-RA), Mid-Range,
+      Left Corner 3, Right Corner 3, Above the Break 3, Backcourt, Corner 3 — each with
+      FGM/FGA/FG_PCT. Parser must flatten to e.g. RA_FGA, CORNER3_FGA.
+
+  # ---------- Player tracking (LeagueDashPtStats, player_or_team=Player) ----------
+  # Only Totals / PerGame exist; per-100 is computed later from advanced.POSS.
+  pt_possessions:
+    endpoint: LeagueDashPtStats
+    params: {pt_measure_type: Possessions, per_mode_simple: Totals, player_or_team: Player}
+    first_season: "2013-14"
+    key_columns: [TOUCHES, TIME_OF_POSS, AVG_SEC_PER_TOUCH, AVG_DRIB_PER_TOUCH, FRONT_CT_TOUCHES, ELBOW_TOUCHES, POST_TOUCHES, PAINT_TOUCHES]
+  pt_passing:
+    endpoint: LeagueDashPtStats
+    params: {pt_measure_type: Passing, per_mode_simple: Totals, player_or_team: Player}
+    first_season: "2013-14"
+    key_columns: [PASSES_MADE, POTENTIAL_AST, AST_PTS_CREATED, SECONDARY_AST, FT_AST]
+  pt_drives:
+    endpoint: LeagueDashPtStats
+    params: {pt_measure_type: Drives, per_mode_simple: Totals, player_or_team: Player}
+    first_season: "2013-14"
+    key_columns: [DRIVES, DRIVE_FGA, DRIVE_PTS, DRIVE_PASSES, DRIVE_AST, DRIVE_TOV]
+  pt_catch_shoot:
+    endpoint: LeagueDashPtStats
+    params: {pt_measure_type: CatchShoot, per_mode_simple: Totals, player_or_team: Player}
+    first_season: "2013-14"
+    key_columns: [CATCH_SHOOT_FGA, CATCH_SHOOT_FG3A, CATCH_SHOOT_FG3_PCT, CATCH_SHOOT_EFG_PCT]
+  pt_pull_up:
+    endpoint: LeagueDashPtStats
+    params: {pt_measure_type: PullUpShot, per_mode_simple: Totals, player_or_team: Player}
+    first_season: "2013-14"
+    key_columns: [PULL_UP_FGA, PULL_UP_FG3A, PULL_UP_FG3_PCT, PULL_UP_EFG_PCT]
+
+  # ---------- Tracking defense ----------
+  pt_defense_rim:
+    endpoint: LeagueDashPtStats
+    params: {pt_measure_type: Defense, per_mode_simple: Totals, player_or_team: Player}
+    first_season: "2013-14"
+    key_columns: [DEF_RIM_FGM, DEF_RIM_FGA, DEF_RIM_FG_PCT]
+    note: 'NBA.com "rim protection" numbers (sanity: 2018-19 leader Gobert, 622 contests, 53.1%)'
+  pt_defend_lt6ft:
+    endpoint: LeagueDashPtDefend
+    params: {defense_category: "Less Than 6Ft", per_mode_simple: Totals}
+    first_season: "2013-14"
+    key_columns: [FGA_LT_06, LT_06_PCT, NS_LT_06_PCT]
+    note: 'Alternative rim metric incl. vs-expected (NS_ = normal shooting %). Player key is CLOSE_DEF_PERSON_ID.'
+
+  # ---------- Synergy play types ----------
+  synergy:
+    endpoint: SynergyPlayTypes
+    params: {type_grouping_nullable: offensive, player_or_team_abbreviation: P, per_mode_simple: Totals}
+    loop_param: play_type_nullable
+    play_types: [Isolation, PRBallHandler, PRRollman, Spotup, OffScreen, Handoff, Postup, Cut, Transition]
+    first_season: "2013-14"   # verified: distinct real data back to 2013-14
+    key_columns: [POSS, POSS_PCT, PPP, PERCENTILE, EFG_PCT, TOV_POSS_PCT, FT_POSS_PCT]
+    note: >
+      No pick-and-pop play type exists (enum: Transition, Isolation, PRBallHandler, PRRollman,
+      Postup, Spotup, Handoff, Cut, OffScreen, OffRebound, Misc). Pops are inside PRRollman.
+      Synergy lists only players above a minimum-possession floor per play type, so absent = small/zero,
+      not missing. Traded players may appear once per team — collector must aggregate.
+    # NBA.com player-level data verified incomplete (team totals complete; ~80 players
+    # missing, e.g. Brook Lopez Spotup). Unlisted players -> NaN (not 0) for these.
+    incomplete_player_data:
+      "2023-24": [Spotup, Cut, Transition]
+
+  # ---------- Hustle ----------
+  hustle:
+    endpoint: LeagueHustleStatsPlayer
+    params: {per_mode_time: Totals}
+    first_season: "2016-17"
+    note: '2015-16 returns rows but only ~2 games/player (top minutes = 78) — treat as unavailable. 2013-14, 2014-15 empty.'
+    key_columns: [DEFLECTIONS, LOOSE_BALLS_RECOVERED, SCREEN_ASSISTS, SCREEN_AST_PTS, CHARGES_DRAWN, CONTESTED_SHOTS, CONTESTED_SHOTS_2PT, CONTESTED_SHOTS_3PT, BOX_OUTS]
+
+  # ---------- Matchups ----------
+  matchups_rollup:
+    endpoint: MatchupsRollup
+    params: {per_mode_simple: Totals}   # no player filter -> whole league, ~2.1k rows
+    first_season: "2017-18"
+    note: 'Positions guarded, but only G / F / C buckets (+TOTAL), with PERCENT_OF_TIME and PARTIAL_POSS.'
+  season_matchups:
+    endpoint: LeagueSeasonMatchups
+    params: {per_mode_simple: Totals}   # no player filter -> every off x def pair
+    first_season: "2017-18"
+    note: '~134k rows / ~15s per season in one call. Enough to compute matchup difficulty (weight offensive players'' quality by PARTIAL_POSS).'
+
+  # ---------- Added for team stints + qualified scaling (decision #4, #3) ----------
+  player_game_logs:
+    endpoint: LeagueGameLog
+    params: {player_or_team_abbreviation: P}
+    first_season: "2013-14"
+    note: 'One row per player-game with TEAM_ID and MIN -> player_team_stints.'
+  team_totals:
+    endpoint: LeagueDashTeamStats
+    params: {measure_type_detailed_defense: Base, per_mode_detailed: Totals}
+    first_season: "2013-14"
+    note: 'Team GP per season -> league-average games for qualified scaling; team totals for BLK%/STL% context.'

@@ -1,0 +1,44 @@
+# Phase 1 pipeline settings
+
+seasons:
+  first: "2013-14"
+  last: "2025-26"
+season_type: "Regular Season"
+
+reference_season: "2018-19"   # fixed cutoffs for archetype gates come from this season
+
+qualification:
+  min_minutes: 500
+  # Seasons where the threshold is scaled by team games / 82.
+  # Scaling method (league-average vs. own team) is an open decision; see plan.
+  scaled_seasons: ["2019-20", "2020-21"]
+
+requests:
+  nba:
+    min_delay_seconds: 1.5
+    jitter_seconds: 0.5
+    timeout_seconds: 60
+    max_retries: 5
+    backoff_base_seconds: 2
+  bbref:
+    min_delay_seconds: 3.5
+    timeout_seconds: 30
+    max_retries: 3
+
+paths:
+  raw_nba: data/raw/nba_api
+  raw_bbref: data/raw/bbref
+  processed: data/processed
+  external: data/external
+  reports: reports
+
+# Decisions agreed 2026-12-01 (Phase 1.1 review)
+decisions:
+  pick_and_pop: "not available in Synergy; use PRRollman only"
+  rim_protection_primary: pt_defense_rim       # DEF_RIM_FGA / DEF_RIM_FG_PCT
+  rim_protection_secondary: pt_defend_lt6ft    # kept as supporting columns (incl. vs-expected)
+  qualified_scaling: league_average            # threshold * (mean team games / 82) in scaled_seasons
+  team_stints_table: true                      # data/processed/player_team_stints.parquet
+  matchups: both                               # MatchupsRollup + full LeagueSeasonMatchups, 2017-18+
+  blk_stl_pct: per_100                         # p100_BLK / p100_STL; no BBRef-style opp-2PA denominator
+  synergy_absent: zero_with_flag               # absent play type -> 0 poss, plus <type>_listed flag
