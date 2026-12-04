@@ -1,4 +1,4 @@
-# Phase 1 pipeline settings
+# Pipeline settings
 
 seasons:
   first: "2013-14"
@@ -24,21 +24,35 @@ requests:
     min_delay_seconds: 3.5
     timeout_seconds: 30
     max_retries: 3
+  pbpstats:                      # third-party site: be gentle (~13 calls total, cached)
+    min_delay_seconds: 5
+    timeout_seconds: 90
+    max_retries: 3
 
 paths:
   raw_nba: data/raw/nba_api
   raw_bbref: data/raw/bbref
+  raw_pbpstats: data/raw/pbpstats
   processed: data/processed
   external: data/external
   reports: reports
 
-# Decisions agreed 2026-12-01 (Phase 1.1 review)
-decisions:
-  pick_and_pop: "not available in Synergy; use PRRollman only"
-  rim_protection_primary: pt_defense_rim       # DEF_RIM_FGA / DEF_RIM_FG_PCT
-  rim_protection_secondary: pt_defend_lt6ft    # kept as supporting columns (incl. vs-expected)
-  qualified_scaling: league_average            # threshold * (mean team games / 82) in scaled_seasons
-  team_stints_table: true                      # data/processed/player_team_stints.parquet
-  matchups: both                               # MatchupsRollup + full LeagueSeasonMatchups, 2017-18+
-  blk_stl_pct: per_100                         # p100_BLK / p100_STL; no BBRef-style opp-2PA denominator
-  synergy_absent: zero_with_flag               # absent play type -> 0 poss, plus <type>_listed flag
+# Team rotations
+# A player's weight on a team = his share of the team's minutes, counting only minutes
+# played FOR that team (traded players are split). Playoff teams: half regular-season
+# share + half playoff share, so the playoff rotation counts as much as the 82 games.
+# Non-playoff teams: regular-season share only. The top `size` players by weight are the
+# rotation. Players with too few minutes for a label stay in their slot as "No label".
+rotations:
+  size: 7
+  playoff_weight: 0.5        # weight of the playoff share for playoff teams (rest = regular season)
+
+# Team tiers. A team gets the highest tier it reaches:
+#   Champion > Finalist > Conf finalist (reached round 3) > Successful > Rest.
+# Successful = wins / games >= wins_per_82 / 82 (scaled for short seasons)
+#              OR won at least `min_series_won` playoff series.
+# Contender = Champion + Finalist + Conf finalist, a reporting group only (bigger sample).
+tiers:
+  wins_per_82: 50           # Successful bar: wins / games >= 50 / 82
+  min_series_won: 1
+  contender: [Champion, Finalist, Conf finalist]

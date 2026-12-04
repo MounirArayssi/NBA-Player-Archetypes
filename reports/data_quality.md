@@ -1,6 +1,6 @@
 # Data quality report - player_seasons.parquet
 
-6,942 player-seasons x 450 columns; 4,706 qualified; seasons 2013-14 to 2025-26.
+6,942 player-seasons x 521 columns; 4,706 qualified; seasons 2013-14 to 2025-26.
 
 ## 1. Rows and qualified players per season
 
@@ -42,8 +42,11 @@ Source-group average of column missing rates. Left: all players. Right: qualifie
 | tracking: drives | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | tracking: catch&shoot | 5 | 5 | 4 | 3 | 4 | 3 | 2 | 2 | 4 | 1 | 3 | 2 | 3 |
 | tracking: pull-up | 7 | 6 | 5 | 4 | 5 | 5 | 4 | 3 | 5 | 3 | 5 | 4 | 4 |
+| tracking: rebounding | 1 | 1 | 1 | 0 | 2 | 2 | 1 | 1 | 3 | 1 | 2 | 1 | 1 |
 | rim protection | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | defense <6ft | 2 | 1 | 1 | 1 | 3 | 2 | 1 | 1 | 4 | 2 | 2 | 2 | 1 |
+| defense overall vs exp. | 0 | 0 | 1 | 0 | 1 | 1 | 0 | 1 | 2 | 1 | 1 | 0 | 0 |
+| pbpstats (counts) | 0 | 0 | 0 | 0 | 7 | 6 | 5 | 7 | 17 | 7 | 13 | 12 | 14 |
 | play types (POSS) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 15 | 0 | 0 |
 | hustle | 100 | 100 | 100 | 0 | 1 | 1 | 1 | 0 | 1 | 1 | 1 | 0 | 0 |
 | matchups | 100 | 100 | 100 | 100 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -65,8 +68,11 @@ Source-group average of column missing rates. Left: all players. Right: qualifie
 | tracking: drives | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | tracking: catch&shoot | 3 | 3 | 2 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 | tracking: pull-up | 4 | 4 | 3 | 2 | 2 | 2 | 1 | 1 | 1 | 1 | 2 | 1 | 1 |
+| tracking: rebounding | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | rim protection | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | defense <6ft | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| defense overall vs exp. | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pbpstats (counts) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | play types (POSS) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 0 |
 | hustle | 100 | 100 | 100 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | matchups | 100 | 100 | 100 | 100 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -175,6 +181,11 @@ Source-group average of column missing rates. Left: all players. Right: qualifie
 | syn_trans_PLUSONE_POSS_PCT | 3 | 2 | 2 | 3 | 3 | 2 | 1 | 2 | 2 | 1 | 18 | 3 | 3 |
 | syn_trans_SCORE_POSS_PCT | 3 | 2 | 2 | 3 | 3 | 2 | 1 | 2 | 2 | 1 | 18 | 3 | 3 |
 | syn_trans_listed | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 18 | 0 | 0 |
+| pbp_AtRimPctAssisted | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pbp_ShortMidRangePctAssisted | 2 | 2 | 3 | 3 | 2 | 1 | 2 | 1 | 1 | 1 | 0 | 0 | 0 |
+| pbp_LongMidRangePctAssisted | 2 | 5 | 4 | 6 | 4 | 8 | 13 | 12 | 13 | 13 | 13 | 16 | 15 |
+| pbp_Corner3PctAssisted | 27 | 22 | 18 | 17 | 13 | 11 | 7 | 9 | 7 | 9 | 8 | 9 | 6 |
+| pbp_Arc3PctAssisted | 24 | 21 | 18 | 14 | 11 | 8 | 6 | 7 | 6 | 7 | 8 | 8 | 6 |
 | hus_G | 100 | 100 | 100 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | hus_MIN | 100 | 100 | 100 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | hus_CONTESTED_SHOTS | 100 | 100 | 100 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -298,6 +309,7 @@ Rates are fractions (0.25 = 25%); *_p100 = per 100 player possessions; positions
 | corner3 share | 0.0969 | 0.133 | 0.318 |
 | RA FGA share | 0.52 | 0.391 | 0.376 |
 | %FGM unassisted | 0.297 | 0.239 | 0.184 |
+| %FGM unast. outside rim | 0.171 | 0.115 | 0.132 |
 | touches/100 | 111 | 104 | 102 |
 | sec/touch | 2.14 | 1.96 | 1.98 |
 | pot. AST/100 | 18.5 | 17 | 18.2 |
@@ -308,8 +320,11 @@ Rates are fractions (0.25 = 25%); *_p100 = per 100 player possessions; positions
 | opp FG% at rim | 0.546 | 0.58 | 0.603 |
 | BLK/100 | 1.9 | 1.6 | 1.5 |
 | STL/100 | 2 | 2.1 | 1.7 |
+| opp FG% vs exp. (all) | -0.058 | -0.041 | -0.065 |
 | deflections/100 |  | 4.77 | 3.58 |
 | screen ast/100 |  | 3.1 | 4.33 |
+| charges drawn/100 | 0.151 | 0.247 | 0.654 |
+| contested reb share | 0.406 | 0.324 | 0.336 |
 | guarding G/F/C |  | 24%/56%/20% | 24%/48%/27% |
 
 ### Derrick White
@@ -330,6 +345,7 @@ Rates are fractions (0.25 = 25%); *_p100 = per 100 player possessions; positions
 | corner3 share | 0.169 | 0.162 | 0.224 |
 | RA FGA share | 0.308 | 0.299 | 0.163 |
 | %FGM unassisted | 0.496 | 0.482 | 0.388 |
+| %FGM unast. outside rim | 0.453 | 0.417 | 0.322 |
 | touches/100 | 96.6 | 91.9 | 90.4 |
 | sec/touch | 4.73 | 4.51 | 4.17 |
 | pot. AST/100 | 11.9 | 12.1 | 12 |
@@ -340,8 +356,11 @@ Rates are fractions (0.25 = 25%); *_p100 = per 100 player possessions; positions
 | opp FG% at rim | 0.693 | 0.665 | 0.574 |
 | BLK/100 | 1.3 | 1.6 | 1.8 |
 | STL/100 | 1.9 | 1.2 | 1.5 |
+| opp FG% vs exp. (all) | -0.005 | 0.013 | -0.016 |
 | deflections/100 | 3.72 | 2.68 | 3.1 |
 | screen ast/100 | 0.282 | 0.692 | 0.831 |
+| charges drawn/100 | 0.254 | 0.83 | 0.142 |
+| contested reb share | 0.174 | 0.258 | 0.226 |
 | guarding G/F/C | 68%/25%/6% | 63%/32%/5% | 64%/29%/7% |
 
 ### Kevin Durant
@@ -362,6 +381,7 @@ Rates are fractions (0.25 = 25%); *_p100 = per 100 player possessions; positions
 | corner3 share | 0.0437 | 0.0799 | 0.167 |
 | RA FGA share | 0.225 | 0.205 | 0.151 |
 | %FGM unassisted | 0.45 | 0.51 | 0.421 |
+| %FGM unast. outside rim | 0.485 | 0.554 | 0.435 |
 | touches/100 | 86.1 | 93.3 | 90.1 |
 | sec/touch | 3.36 | 3.6 | 3.47 |
 | pot. AST/100 | 13.6 | 14.3 | 11.4 |
@@ -372,8 +392,11 @@ Rates are fractions (0.25 = 25%); *_p100 = per 100 player possessions; positions
 | opp FG% at rim | 0.61 | 0.586 | 0.607 |
 | BLK/100 | 1.6 | 1.4 | 1.6 |
 | STL/100 | 1.3 | 1 | 1.2 |
+| opp FG% vs exp. (all) | -0.061 | -0.034 | -0.037 |
 | deflections/100 |  | 2.03 | 2.01 |
 | screen ast/100 |  | 1.03 | 0.583 |
+| charges drawn/100 | 0 | 0.0516 | 0.0686 |
+| contested reb share | 0.197 | 0.213 | 0.223 |
 | guarding G/F/C |  | 34%/57%/8% | 31%/60%/9% |
 
 ### Duncan Robinson
@@ -394,6 +417,7 @@ Rates are fractions (0.25 = 25%); *_p100 = per 100 player possessions; positions
 | corner3 share | 0.246 | 0.204 | 0.243 |
 | RA FGA share | 0.0786 | 0.0865 | 0.153 |
 | %FGM unassisted | 0.059 | 0.044 | 0.148 |
+| %FGM unast. outside rim | 0.0466 | 0.0338 | 0.142 |
 | touches/100 | 54.1 | 60.7 | 66.6 |
 | sec/touch | 1.4 | 1.64 | 2.1 |
 | pot. AST/100 | 3.99 | 4.93 | 8.2 |
@@ -404,8 +428,11 @@ Rates are fractions (0.25 = 25%); *_p100 = per 100 player possessions; positions
 | opp FG% at rim | 0.722 | 0.695 | 0.746 |
 | BLK/100 | 0.4 | 0.4 | 0.4 |
 | STL/100 | 0.8 | 0.9 | 1.2 |
+| opp FG% vs exp. (all) | 0.003 | 0.025 | 0.007 |
 | deflections/100 | 1.81 | 1.83 | 2.41 |
 | screen ast/100 | 1.29 | 1.69 | 0.897 |
+| charges drawn/100 | 0.201 | 0.282 | 0.0769 |
+| contested reb share | 0.155 | 0.16 | 0.192 |
 | guarding G/F/C | 55%/41%/4% | 53%/43%/5% | 54%/42%/5% |
 
 ### Brook Lopez
@@ -426,6 +453,7 @@ Rates are fractions (0.25 = 25%); *_p100 = per 100 player possessions; positions
 | corner3 share | 0.214 | 0.146 | 0.146 |
 | RA FGA share | 0.362 | 0.183 | 0.293 |
 | %FGM unassisted | 0.408 | 0.192 | 0.156 |
+| %FGM unast. outside rim | 0.396 | 0.154 | 0.0591 |
 | touches/100 | 77.3 | 58.4 | 48.1 |
 | sec/touch | 2 | 1.49 | 1.5 |
 | pot. AST/100 | 6.72 | 3.02 | 3.5 |
@@ -436,8 +464,11 @@ Rates are fractions (0.25 = 25%); *_p100 = per 100 player possessions; positions
 | opp FG% at rim | 0.52 | 0.525 | 0.532 |
 | BLK/100 | 2.5 | 3.5 | 3.7 |
 | STL/100 | 1.2 | 1 | 0.8 |
+| opp FG% vs exp. (all) | -0.023 | -0.042 | -0.021 |
 | deflections/100 |  | 1.62 | 2.08 |
 | screen ast/100 |  | 2.35 | 4.73 |
+| charges drawn/100 | 0 | 0 | 0 |
+| contested reb share | 0.515 | 0.402 | 0.455 |
 | guarding G/F/C |  | 16%/31%/52% | 19%/38%/43% |
 
 ### Nikola Jokić
@@ -458,6 +489,7 @@ Rates are fractions (0.25 = 25%); *_p100 = per 100 player possessions; positions
 | corner3 share | 0.155 | 0.0222 | 0.0346 |
 | RA FGA share | 0.497 | 0.386 | 0.338 |
 | %FGM unassisted | 0.371 | 0.461 | 0.404 |
+| %FGM unast. outside rim | 0.29 | 0.314 | 0.363 |
 | touches/100 | 98.8 | 145 | 139 |
 | sec/touch | 1.9 | 2.33 | 2.83 |
 | pot. AST/100 | 9.95 | 17.4 | 20.4 |
@@ -468,8 +500,11 @@ Rates are fractions (0.25 = 25%); *_p100 = per 100 player possessions; positions
 | opp FG% at rim | 0.543 | 0.622 | 0.647 |
 | BLK/100 | 1.4 | 1.1 | 1.2 |
 | STL/100 | 2.3 | 2.1 | 1.9 |
+| opp FG% vs exp. (all) | -0.008 | -0.024 | 0.005 |
 | deflections/100 |  | 3.79 | 4.25 |
 | screen ast/100 |  | 5.74 | 6.16 |
+| charges drawn/100 | 0.086 | 0.117 | 0.0714 |
+| contested reb share | 0.482 | 0.449 | 0.455 |
 | guarding G/F/C |  | 14%/29%/57% | 16%/42%/42% |
 
 ### Rudy Gobert
@@ -490,6 +525,7 @@ Rates are fractions (0.25 = 25%); *_p100 = per 100 player possessions; positions
 | corner3 share |  |  | 0 |
 | RA FGA share | 0.876 | 0.879 | 0.834 |
 | %FGM unassisted | 0.374 | 0.265 | 0.315 |
+| %FGM unast. outside rim | 0.333 | 0.148 | 0.172 |
 | touches/100 | 96.8 | 87.7 | 66.5 |
 | sec/touch | 1.6 | 1.47 | 1.47 |
 | pot. AST/100 | 6.19 | 4.73 | 2.95 |
@@ -500,16 +536,37 @@ Rates are fractions (0.25 = 25%); *_p100 = per 100 player possessions; positions
 | opp FG% at rim | 0.509 | 0.531 | 0.52 |
 | BLK/100 | 3.7 | 3.4 | 3.1 |
 | STL/100 | 1.2 | 1.2 | 1 |
+| opp FG% vs exp. (all) | -0.035 | -0.037 | -0.06 |
 | deflections/100 |  | 2.33 | 2.36 |
 | screen ast/100 |  | 8.79 | 6.9 |
+| charges drawn/100 | 0 | 0.129 | 0.0191 |
+| contested reb share | 0.418 | 0.37 | 0.365 |
 | guarding G/F/C |  | 14%/35%/51% | 17%/45%/39% |
 
-## 6. Automatic warnings
+## 6. Playoff results (from NBA.com playoff game logs; play-in excluded)
+
+| season | champion | champ W-L | finalist | playoff teams | teams win% >= .610 | won 1+ series | champion top 7 by playoff minutes |
+|---|---|---|---|---|---|---|---|
+| 2013-14 | San Antonio Spurs | 62-20 | Miami Heat | 16 | 8 | 8 | Tim Duncan, Kawhi Leonard, Tony Parker, Boris Diaw, Manu Ginobili, Danny Green, Tiago Splitter |
+| 2014-15 | Golden State Warriors | 67-15 | Cleveland Cavaliers | 16 | 8 | 8 | Stephen Curry, Draymond Green, Klay Thompson, Harrison Barnes, Andre Iguodala, Andrew Bogut, Shaun Livingston |
+| 2015-16 | Cleveland Cavaliers | 57-25 | Golden State Warriors | 16 | 6 | 8 | LeBron James, Kyrie Irving, JR Smith, Tristan Thompson, Kevin Love, Richard Jefferson, Iman Shumpert |
+| 2016-17 | Golden State Warriors | 67-15 | Cleveland Cavaliers | 16 | 8 | 8 | Stephen Curry, Klay Thompson, Draymond Green, Kevin Durant, Andre Iguodala, David West, Ian Clark |
+| 2017-18 | Golden State Warriors | 58-24 | Cleveland Cavaliers | 16 | 5 | 8 | Draymond Green, Kevin Durant, Klay Thompson, Stephen Curry, Andre Iguodala, Kevon Looney, Shaun Livingston |
+| 2018-19 | Toronto Raptors | 58-24 | Golden State Warriors | 16 | 7 | 8 | Kawhi Leonard, Kyle Lowry, Pascal Siakam, Marc Gasol, Danny Green, Fred VanVleet, Serge Ibaka |
+| 2019-20 | Los Angeles Lakers | 52-19 | Miami Heat | 16 | 10 | 8 | Anthony Davis, LeBron James, Kentavious Caldwell-Pope, Danny Green, Alex Caruso, Kyle Kuzma, Rajon Rondo |
+| 2020-21 | Milwaukee Bucks | 46-26 | Phoenix Suns | 16 | 7 | 8 | Khris Middleton, Jrue Holiday, Giannis Antetokounmpo, P.J. Tucker, Brook Lopez, Pat Connaughton, Bobby Portis Jr. |
+| 2021-22 | Golden State Warriors | 53-29 | Boston Celtics | 16 | 8 | 8 | Klay Thompson, Andrew Wiggins, Stephen Curry, Draymond Green, Jordan Poole, Kevon Looney, Otto Porter Jr. |
+| 2022-23 | Denver Nuggets | 53-29 | Miami Heat | 16 | 6 | 8 | Jamal Murray, Nikola Jokić, Aaron Gordon, Kentavious Caldwell-Pope, Michael Porter Jr., Bruce Brown, Jeff Green |
+| 2023-24 | Boston Celtics | 64-18 | Dallas Mavericks | 16 | 5 | 8 | Jayson Tatum, Jrue Holiday, Jaylen Brown, Derrick White, Al Horford, Payton Pritchard, Sam Hauser |
+| 2024-25 | Oklahoma City Thunder | 68-14 | Indiana Pacers | 16 | 5 | 8 | Shai Gilgeous-Alexander, Jalen Williams, Chet Holmgren, Luguentz Dort, Alex Caruso, Cason Wallace, Isaiah Hartenstein |
+| 2025-26 | New York Knicks | 53-29 | San Antonio Spurs | 16 | 9 | 8 | Jalen Brunson, Josh Hart, Mikal Bridges, OG Anunoby, Karl-Anthony Towns, Miles McBride, Landry Shamet |
+
+## 7. Automatic warnings
 
 - Known/expected: `adv_TM_TOV_PCT` and `adv_E_TOV_PCT` are on a 0-100 scale (NBA.com convention); every other *_PCT column is a 0-1 fraction.
 - Known/expected: eFG% / TS% above 1 occur only in tiny samples (e.g. 2-for-2 on 3s), so range checks below use qualified players only.
+- Known/expected (not range-checked): `*_PCT_PLUSMINUS` are signed differences; `pt_reb_*_CHANCE_PCT_ADJ` (NBA.com adjusted rebound chance %) can slightly exceed 1; `pt_drv_DRIVE_PTS_PCT` is not a 0-1 share.
 
-- `pt_drv_DRIVE_PTS_PCT`: 56 values outside [0, 1] (e.g. 1.081, Amar'e Stoudemire 2013-14)
 - `pt_cs_CATCH_SHOOT_EFG_PCT`: 3 values outside [0, 1] (e.g. 1.100, Dwight Howard 2019-20)
 - `pt_pu_PULL_UP_EFG_PCT`: 4 values outside [0, 1] (e.g. 1.500, Dwight Powell 2020-21)
 - `syn_prrm_EFG_PCT`: 2 values outside [0, 1] (e.g. 1.071, Stephen Curry 2017-18)

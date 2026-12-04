@@ -17,6 +17,11 @@ def endpoints() -> dict:
     return yaml.safe_load((ROOT / "config" / "endpoints.yaml").read_text(encoding="utf-8"))["datasets"]
 
 
+@lru_cache
+def external_apis() -> dict:
+    return yaml.safe_load((ROOT / "config" / "endpoints.yaml").read_text(encoding="utf-8"))["external_apis"]
+
+
 def season_start_year(season: str) -> int:
     """'2018-19' -> 2018"""
     return int(season[:4])

@@ -27,7 +27,7 @@ def fetch(dataset: str, season: str, variant: str = "", extra_params: dict | Non
     spec = endpoints()[dataset]
     params = {**spec.get("params", {}), **(extra_params or {})}
     try:
-        raw = call_endpoint(spec["endpoint"], season, params)
+        raw = call_endpoint(spec["endpoint"], season, params, season_type=spec.get("season_type"))
     except Exception as e:  # noqa: BLE001
         cache.record(dataset, season, variant, "error", error=f"{type(e).__name__}: {e}")
         return "error"

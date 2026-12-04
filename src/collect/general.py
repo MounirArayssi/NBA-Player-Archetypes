@@ -11,6 +11,7 @@ from src.collect.nba_common import drop_rank_cols, fetch, load, prefixed
 # dataset name -> column prefix used in the merged table
 DATASETS = {
     "base_totals": "",        # spine: unprefixed totals (GP, MIN, PTS, FGA, ...)
+    "starters_totals": "start_",  # games started only -> start_GP = games started
     "base_per100": "p100_",   # per 100 possessions
     "advanced": "adv_",       # USG%, AST%, TS%, REB%, PACE, POSS ...
     "usage": "usg_",          # share-of-team stats (PCT_BLK, PCT_STL, ...)

@@ -13,7 +13,8 @@ from collections import Counter
 
 from tqdm import tqdm
 
-from src.collect import bbref_positions, defense, general, hustle, matchups, playtypes, shot_locations, teams, tracking
+from src.collect import (bbref_positions, defense, general, hustle, matchups, pbpstats, playoffs, playtypes,
+                         shot_locations, teams, tracking)
 from src.config import all_seasons
 
 SOURCES = {
@@ -26,6 +27,8 @@ SOURCES = {
     "matchups": matchups,
     "teams": teams,
     "bbref": bbref_positions,  # Basketball-Reference positions (slow: >=3.5 s per page)
+    "pbpstats": pbpstats,      # pbpstats.com player totals (slow: >=5 s per season)
+    "playoffs": playoffs,      # playoff player + team game logs
 }
 
 

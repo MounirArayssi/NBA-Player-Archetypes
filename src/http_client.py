@@ -44,17 +44,18 @@ def _season_type_kwarg(endpoint_cls) -> str:
     raise ValueError(f"{endpoint_cls.__name__} has no season-type parameter")
 
 
-def call_endpoint(endpoint_name: str, season: str, params: dict) -> dict:
+def call_endpoint(endpoint_name: str, season: str, params: dict, season_type: str | None = None) -> dict:
     """Call an nba_api endpoint by class name and return its raw JSON dict.
 
-    Raises the last exception if all retries fail.
+    season_type defaults to settings.season_type ('Regular Season'); playoff
+    datasets pass 'Playoffs'. Raises the last exception if all retries fail.
     """
     cfg = settings()["requests"]["nba"]
     module = getattr(nba_endpoints, endpoint_name.lower())
     cls = getattr(module, endpoint_name)
     kwargs = dict(params)
     kwargs["season"] = season
-    kwargs[_season_type_kwarg(cls)] = settings()["season_type"]
+    kwargs[_season_type_kwarg(cls)] = season_type or settings()["season_type"]
 
     last_err = None
     for attempt in range(cfg["max_retries"]):

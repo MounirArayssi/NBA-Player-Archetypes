@@ -1,0 +1,342 @@
+# Archetype rules. Read by src/classify.py (and stab_3p_prior_attempts by src/features.py).
+#
+# Gate syntax   {metric, op: ">=" | "<=" | ">" | "<", threshold}
+#   threshold:  P85          percentile of qualified players that season (league-wide)
+#               P65 (PER)    ... among perimeter players
+#               P55 (FRONT)  ... among frontcourt players
+#               P65 (GROUP)  ... within the player's own position group
+#               P65 (REF)    fixed value = that percentile among qualified 2018-19 players
+#               LG-0.02      league-average value that season minus 0.02 (used for 3P%)
+#               1.0          fixed number
+#   {group: perimeter|frontcourt}   position-group restriction
+#   {any: [gate, gate]}             at least one must pass
+#   {all: [gate, gate]}             every one must pass (useful inside `any`)
+#   {at_least: 2, of: [g, g, g]}    at least that many of the listed gates must pass
+#
+#   Fit metrics   {metric, dir: up|down, half: <name>, raw: true}
+#   Fit = mean percentile (down-metrics inverted) against the archetype's `pool`:
+#   league | perimeter | frontcourt | group (player's own group). Missing metrics are skipped.
+#   half: fit = mean of the halves (3&D: shoot/defense; Connector: moves/allround)
+#   raw:  value is already a 0-100 score, used as is
+#
+# Metrics are columns of the feature table built in src/features.py.
+
+archetypes:
+  offensive_engine:
+    label: Offensive Engine
+    pool: league
+    gates:   # vs his own position group, so creating bigs (Embiid, Sengun, Wemby) qualify
+      - {metric: usg, op: ">=", threshold: P85 (GROUP)}          # top 15% usage at his position
+      - {metric: ast_pct, op: ">=", threshold: P85 (GROUP)}      # top 15% assist rate
+      - {metric: top_per_min, op: ">=", threshold: P75 (GROUP)}  # top 25% time of possession
+      - {metric: ast_pct, op: ">=", threshold: P70}              # league floor: a real creator, not just
+                                                                 
+    fit:
+      - {metric: unast_fgm, dir: up}
+      - {metric: pot_ast_p100, dir: up}
+      - {metric: prbh_iso_freq, dir: up}
+
+  scoring_creator:
+    label: Scoring Creator
+    pool: league
+    gates:
+      # Gets his own buckets, starters and bench microwaves alike. Bench-scorer route: an
+      # efficient scorer who started < half his games skips BOTH volume gates (Pritchard 24-25,
+      # Patty Mills, Monk 21-22; bench bigs allowed). Kept as two gates so a near miss on
+      # usage AND points still counts as two misses for Leans.
+      - any:
+          - {metric: usg, op: ">=", threshold: P75}             # top 25% usage
+          - all: &bench_scorer
+              - {metric: start_share, op: "<", threshold: 0.5}
+              - {metric: pts_p100, op: ">=", threshold: P65}
+              - {metric: rel_ts, op: ">=", threshold: 0.02}     # TS% >= league avg + 2
+      - any:
+          - {metric: pts_p100, op: ">=", threshold: P75}        # top 25% points per 100
+          - all: *bench_scorer
+      - any:                                                    # creates his own shot:
+          - {metric: unast_fgm, op: ">=", threshold: P50}           # unassisted makes, top 50%
+          - {metric: unast_fgm, op: ">=", threshold: P65 (GROUP)}   # ... or top 35% at his position
+          - {metric: pts_p100, op: ">=", threshold: P90}            # ... or a top 10% scorer (AD, MPJ)
+      - {metric: rel_ts, op: ">=", threshold: -0.06}            # efficiency floor: TS% >= league avg - 6
+      - any:                                                    # not a rim-only big (Duren, Drummond) ...
+          - {metric: ra_fga_share, op: "<=", threshold: 0.50}
+          - {metric: drives_p100, op: ">=", threshold: P50}     # ... unless he drives (Giannis, Zion)
+    fit:
+      - {metric: ast_usg, dir: down}
+      - {metric: pullup_fga_share, dir: up}
+      - {metric: drives_p100, dir: up}
+      - {metric: iso_freq, dir: up}
+      - {metric: ft_rate, dir: up}
+
+  facilitator:
+    label: Facilitator
+    pool: league
+    gates:   # vs position group so passing bigs (Draymond, Sabonis) count; league floor keeps
+             # out bigs who are only "good for a big" (Bogut, Nance)
+      - {metric: ast_pct, op: ">=", threshold: P80 (GROUP)}       # top 20% assist rate at his position
+      - {metric: pot_ast_p100, op: ">=", threshold: P80 (GROUP)}  # top 20% potential assists per 100
+      - {metric: top_per_min, op: ">=", threshold: P60 (GROUP)}   # top 40% time of possession
+      - {metric: ast_usg, op: ">=", threshold: 1.0}               # pass-first: assist % >= usage
+      - {metric: ast_pct, op: ">=", threshold: P75}               # league floor
+    fit:
+      - {metric: pot_ast_p100, dir: up}
+      - {metric: prbh_freq, dir: up}
+      - {metric: ast_to, dir: up}
+
+  three_and_d:
+    label: 3&D
+    pool: perimeter
+    gates:
+      - {metric: pg_share, op: "<", threshold: 0.50}         # not a point guard (BBRef position share)
+      - {metric: c_share, op: "<", threshold: 0.25}          # not a center
+      - {metric: ast_3pm, op: ">=", threshold: 0.70}         # threes come off teammates' passes
+      - {metric: ast_fgm, op: ">=", threshold: 0.60}         # not a self-creator
+      - {metric: fg3a_p100, op: ">=", threshold: P45}        # real three-point volume (low-usage 3&D
+                                                             # players like KCP take few shots of any kind)
+      - {metric: stab_3p, op: ">=", threshold: LG-0.02}      # 3P% no worse than league avg - 2
+      - {metric: usg, op: "<=", threshold: 0.23}             # not a primary scorer
+      - {metric: def_3d, op: ">=", threshold: P60 (PER)}     # defense blend (three_and_d_defense below)
+    fit:   # 50/50: shooting half and defensive half
+      - {metric: rel_3p, dir: up, half: shoot}
+      - {metric: cs_share, dir: up, half: shoot}
+      - {metric: corner3_share, dir: up, half: shoot}
+      - {metric: matchup_difficulty, dir: up, half: defense}
+      - {metric: deflections_p100, dir: up, half: defense}
+      - {metric: def_impact, dir: up, half: defense}
+
+  interior_anchor:
+    label: Interior Anchor
+    pool: frontcourt
+    gates:   # rim protection separates anchors; DREB and DARKO don't (Looney, Sabonis are out)
+      - {metric: frontcourt_share, op: ">", threshold: 0.65}     # > 65% of minutes at PF/C
+      - at_least: 2                                              # rim protector: 2 of 3
+        of:
+          - {metric: blk_p100, op: ">=", threshold: P65 (FRONT)}
+          - {metric: rim_contests_p100, op: ">=", threshold: P65 (FRONT)}
+          - {metric: rim_fg_pct_allowed, op: "<=", threshold: P40 (FRONT)}
+      - any:                                                     # plays inside on offense ...
+          - {metric: ra_fga_share, op: ">=", threshold: P60 (FRONT)}
+          - {metric: rollman_freq, op: ">=", threshold: P60 (FRONT)}
+          - &elite_rim_protector                                 # ... or 2 of 3 rim stats in the top
+            at_least: 2                                          # 10% of bigs (Wemby, Chet, JJJ 22-23)
+            of:
+              - {metric: blk_p100, op: ">=", threshold: P90 (FRONT)}
+              - {metric: rim_contests_p100, op: ">=", threshold: P90 (FRONT)}
+              - {metric: rim_fg_pct_allowed, op: "<=", threshold: P10 (FRONT)}
+      - {metric: dreb_pct, op: ">=", threshold: P40 (FRONT)}     # rebounding floor
+      - any:
+          - {metric: ast_pct, op: "<=", threshold: P75 (FRONT)}  # not an elite passing big ...
+          - *elite_rim_protector                                 # ... unless an elite rim protector
+    fit:
+      - {metric: blk_p100, dir: up}
+      - {metric: rim_contests_p100, dir: up}
+      - {metric: rim_fg_pct_allowed, dir: down}
+      - {metric: ra_fg_pct, dir: up}
+      - {metric: rollman_freq, dir: up}
+      - {metric: screen_ast_p100, dir: up}
+      - {metric: oreb_pct, dir: up}
+
+  stretch_big:
+    label: Stretch Big
+    pool: frontcourt
+    gates:
+      - {metric: frontcourt_share, op: ">", threshold: 0.65}   # > 65% of minutes at PF/C
+      - any:                                                   # rebounds like a big (DREB: a big spacing
+          - {metric: dreb_pct, op: ">=", threshold: P40 (FRONT)} # the floor can't crash the offensive
+          - {metric: blk_p100, op: ">=", threshold: P70 (FRONT)} # glass) or protects the rim (Brook Lopez)
+      - any:                                                   # shoots threes like a stretch big ...
+          - {metric: fg3a_p100, op: ">=", threshold: P65 (FRONT)}
+          - all:                                               # ... or a bit less if accurate (KAT)
+              - {metric: fg3a_p100, op: ">=", threshold: P50 (FRONT)}
+              - {metric: rel_3p, op: ">=", threshold: 0.02}
+      - {metric: fg3a_p100, op: ">=", threshold: 3.0}          # real volume in every era
+      - {metric: rel_3p, op: ">=", threshold: -0.01}           # 3P% >= league avg - 1: can't be left open
+    fit:
+      - {metric: fg3a_p100, dir: up}
+      - {metric: rel_3p, dir: up}
+      - {metric: ra_fg_pct, dir: up}
+      - {metric: dreb_pct, dir: up}
+
+  defensive_specialist:
+    label: Defensive Specialist
+    pool: group
+    gates:   # elite defender who isn't a high-usage creator. No shooting cap (would drop Caruso,
+             # Herb Jones); shooters who defend also get 3&D.
+      - any:
+          - {metric: def_3d, op: ">=", threshold: P85 (GROUP)}    # top 15% defense blend at his position
+          - all:                                                  # "stopper" route (Mikal 21-22, Camara):
+              - {metric: matchup_pct, op: ">=", threshold: 95}    #   guards the toughest players (2017-18+)
+              - {metric: def_3d, op: ">=", threshold: P75 (GROUP)}
+      - {metric: usg, op: "<=", threshold: P85}
+    # Fit: players at C for >= fit_center_share of minutes are scored as rim protectors (vs
+    # frontcourt); everyone else, incl. PF wings like Herb Jones, as perimeter defenders (vs
+    # the league). Needs >= fit_min_stats stats (deflections / matchups start 2016-17 / 2017-18).
+    fit_center_share: 0.5
+    fit_min_stats: 2
+    fit_perimeter:
+      - {metric: deflections_p100, dir: up}
+      - {metric: stl_p100, dir: up}
+      - {metric: matchup_difficulty, dir: up}
+      - {metric: def_tracking, dir: up}
+    fit_frontcourt:
+      - {metric: blk_p100, dir: up}
+      - {metric: rim_contests_p100, dir: up}
+      - {metric: rim_fg_pct_allowed, dir: down}
+      - {metric: dreb_pct, dir: up}
+
+  connector:   # "glue guy"; conn_* areas: see connector_profile below
+    label: Connector
+    pool: league
+    gates:
+      - any:                                                 # not mostly a center ...
+          - {metric: c_share, op: "<", threshold: 0.50}
+          - {metric: conn_play_group, op: ">=", threshold: 75}   # ... unless a passing center
+      - {metric: usg, op: "<=", threshold: P70}              # role player, not a scorer
+      - {metric: sec_per_touch, op: "<=", threshold: P60}    # keeps the ball moving
+      - {metric: conn_play_rank, op: ">=", threshold: 35}    # passes at least a little
+      - {metric: conn_reb_rank, op: ">=", threshold: 40}     # rebounds
+      - {metric: conn_n_avg, op: ">=", threshold: 3}         # >= P40 in 3 of the 5 areas
+    # Fit: 50% moves the ball + 50% does a bit of everything (the 5 areas, already 0-100).
+    # Charges were dropped (most players draw none, so a zero cost ~35 percentile points).
+    fit:
+      - {metric: passes_per_touch, dir: up, half: moves}
+      - {metric: pot_ast_p100, dir: up, half: moves}
+      - {metric: screen_ast_p100, dir: up, half: moves}
+      - {metric: conn_playmaking, dir: up, half: allround, raw: true}
+      - {metric: conn_rebounding, dir: up, half: allround, raw: true}
+      - {metric: conn_defense, dir: up, half: allround, raw: true}
+      - {metric: conn_shooting, dir: up, half: allround, raw: true}
+      - {metric: conn_hustle, dir: up, half: allround, raw: true}
+
+  pure_shooter:
+    label: Pure Shooter
+    pool: perimeter
+    gates:   # Korver, Redick, Hauser, Duncan Robinson in; Danny Green, Covington, KCP out
+      - {metric: c_share, op: "<", threshold: 0.25}          # not a center (stretch fours allowed)
+      - {metric: fg3a_rate, op: ">=", threshold: P65}        # threes are most of his shots
+      - any:                                                 # real volume ...
+          - {metric: fg3a_p100, op: ">=", threshold: P60}
+          - all:                                             # ... or less if very accurate (Kennard)
+              - {metric: fg3a_p100, op: ">=", threshold: P40}
+              - {metric: rel_3p, op: ">=", threshold: 0.03}
+      - {metric: rel_3p, op: ">=", threshold: 0.015}         # 3P% >= league avg + 1.5 (~39% raw)
+      - {metric: ast_3pm, op: ">=", threshold: 0.80}         # threes come off passes
+      - {metric: unast_fgm, op: "<=", threshold: 0.30}       # not a self-creator
+      - {metric: ps_movement, op: ">=", threshold: 60}       # shoots on the move (shooter_movement)
+      - {metric: def_3d, op: "<", threshold: P75 (PER)}      # good defenders are 3&D instead
+    fit:
+      - {metric: rel_3p, dir: up}
+      - {metric: cs_3pa_p100, dir: up}
+      - {metric: offscreen_freq, dir: up}
+      - {metric: handoff_freq, dir: up}
+
+# Connector skill areas. Each area = mean league percentile of its metrics -> conn_<area>.
+#   conn_n_avg       areas at or above area_floor
+#   conn_play_rank   playmaking area ranked 0-100 among qualified players that season
+#   conn_reb_rank    rebounding area, same
+#   conn_play_group  playmaking vs own position group (passing-center test)
+connector_profile:
+  area_floor: 40
+  areas:
+    playmaking: [{metric: ast_pct}, {metric: pot_ast_p100}, {metric: ast_to}]
+    rebounding: [{metric: dreb_pct}, {metric: oreb_pct}]
+    defense: [{metric: def_3d}]
+    shooting: [{metric: rel_ts}, {metric: stab_3p}]
+    hustle: [{metric: screen_ast_p100}, {metric: charges_p100}, {metric: loose_ball_fouls_p100},
+             {metric: contested_reb_share}]
+
+# ps_movement (0-100) = mean league percentile of these metrics. Pure Shooter needs >= 60.
+shooter_movement: [offscreen_freq, handoff_freq]
+
+# Labels. A player gets at most one offense and one defense label, plus any hybrid labels.
+# Within a group the first tier with a qualifying archetype wins; inside a tier the highest
+# fit wins (keep: one) or every qualifying archetype is kept (keep: all).
+#   offense: Engine > Scoring Creator / Facilitator > Pure Shooter / Stretch Big
+#   defense: Interior Anchor > Defensive Specialist
+#   hybrid:  3&D and Connector both kept (e.g. Draymond 21-22: Facilitator + DS + Connector)
+label_groups:
+  offense:
+    keep: one
+    tiers: [[offensive_engine], [scoring_creator, facilitator], [pure_shooter, stretch_big]]
+  defense:
+    keep: one
+    tiers: [[interior_anchor], [defensive_specialist]]
+  hybrid:
+    keep: all
+    tiers: [[three_and_d, connector]]
+
+# Players who meet the role minimum but get no archetype:
+#   Leans X      passes every requirement of X except ONE, missed by <= lean_max_gap
+#                percentile points (can lean to several archetypes)
+#   Role Player  everyone else; `plays_like` notes archetypes with fit >= plays_like_fit
+#                whose position requirements he meets (style only)
+# Gap = player's percentile vs the requirement's percentile in the same pool.
+leftovers:
+  lean_max_gap: 5
+  plays_like_fit: 85
+  position_metrics: [frontcourt_share, c_share]   # with {group}: the "position" requirements
+
+# Quality = how GOOD he is at the role (fit = how much he plays like it):
+#   impact_pct  = percentile of DARKO total DPM (qualified players, same season)
+#   skill_<a>   = mean percentile of the archetype's skill metrics (results, not style)
+#   quality_<a> = impact_weight * impact_pct + skill_weight * skill_<a>; blank without DARKO
+#                 (skill alone overstates some players)
+#   elite_<a>   = holds the label AND quality in the top elite_top of label holders (all seasons)
+# DARKO partly credits players for team results, so skill_<a> is kept on its own too.
+quality:
+  impact_metric: ext_darko_dpm
+  impact_weight: 0.5
+  skill_weight: 0.5
+  elite_top: 0.10
+  skill:
+    offensive_engine:     [{metric: pts_p100}, {metric: rel_ts}, {metric: ast_pct}, {metric: ast_to}]
+    scoring_creator:      [{metric: pts_p100}, {metric: rel_ts}]
+    facilitator:          [{metric: ast_pct}, {metric: ast_to}, {metric: pot_ast_p100}]
+    pure_shooter:         [{metric: rel_3p}, {metric: fg3a_p100}, {metric: rel_ts}]
+    stretch_big:          [{metric: rel_3p}, {metric: rel_ts}, {metric: dreb_pct}]
+    three_and_d:          [{metric: rel_3p}, {metric: def_3d}]
+    interior_anchor:      [{metric: rim_fg_pct_allowed, dir: down}, {metric: blk_p100}, {metric: dreb_pct}]
+    defensive_specialist: [{metric: def_3d}, {metric: def_tracking}]
+    connector:            [{metric: rel_ts}, {metric: ast_to}, {metric: def_tracking}]
+
+# Eras (src/eras.py): consecutive seasons with the same label become one era, tracked
+# separately for the offense label, the defense label and each hybrid label.
+#   max_gap       skipped seasons (below role minimum) in a row that don't break an era
+#   absorb_blips  one season of something else between two runs of the same label is
+#                 absorbed (Engine, Scoring Creator, Engine -> one Engine era)
+eras:
+  max_gap: 1
+  absorb_blips: true
+
+# Role minimum: a qualified player-season can only get an archetype if
+#   games: regular-season + playoff GP >= games_share x league-average team games, AND
+#   role:  any of: RS MPG >= mpg; playoff MPG >= mpg over >= playoff_min_games games;
+#          top team_rank on his team in minutes with MPG >= team_rank_min_mpg;
+#          games started >= starts_share x league-average team games.
+# Players below it are labelled 'Below minimum' (fit scores kept). Percentile pools still
+# use every qualified (500-minute) player.
+role_minimum:
+  games_share: 0.5
+  mpg: 20
+  playoff_min_games: 8
+  team_rank: 8
+  team_rank_min_mpg: 14
+  starts_share: 0.5
+
+# Stabilized 3P%: shrink toward league average with this many league-average attempts.
+stab_3p_prior_attempts: 250
+
+# def_impact = plus_minus_weight x DARKO D-DPM pct + tracking_weight x def_tracking
+# (position-group percentiles); tracking alone when a player has no DARKO value.
+defensive_impact:
+  plus_minus_weight: 0.6
+  tracking_weight: 0.4
+  tracking_perimeter: [{metric: stl_p100, dir: up}, {metric: opp_fg_vs_exp, dir: down}]
+  tracking_frontcourt: [{metric: rim_fg_vs_exp, dir: down}, {metric: rim_contests_p100, dir: up}, {metric: blk_p100, dir: up}]
+
+# def_3d (0-100): weighted position-group percentiles of DARKO D-DPM, matchup difficulty
+# (who he guarded, 2017-18+) and def_tracking. Seasons without matchup data use
+# fallback_weights; players without DARKO use the other parts, weights rescaled.
+three_and_d_defense:
+  weights: {darko: 0.4, matchup: 0.3, tracking: 0.3}
+  fallback_weights: {darko: 0.6, tracking: 0.4}

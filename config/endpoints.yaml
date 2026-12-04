@@ -1,6 +1,5 @@
-# Verified endpoint registry (Phase 1.1)
+# Verified endpoint registry
 # Verified against nba_api 1.12.0 source + live probes on 2026-12-01.
-# Probe results: reports/endpoint_probe.json  (re-run: python -m src.probe_endpoints)
 #
 # first_season = first regular season with usable data.
 # All calls use SeasonType "Regular Season". Rows are one per player per season;
@@ -14,6 +13,11 @@ datasets:
     params: {measure_type_detailed_defense: Base, per_mode_detailed: Totals}
     first_season: "2013-14"
     purpose: 'true season minutes and games (MIN is per-100 in Per100 mode)'
+  starters_totals:
+    endpoint: LeagueDashPlayerStats
+    params: {measure_type_detailed_defense: Base, per_mode_detailed: Totals, starter_bench_nullable: Starters}
+    first_season: "2013-14"
+    purpose: 'stats in games the player started only -> GP here = games started (role minimum)'
   base_per100:
     endpoint: LeagueDashPlayerStats
     params: {measure_type_detailed_defense: Base, per_mode_detailed: Per100Possessions}
@@ -90,6 +94,20 @@ datasets:
     first_season: "2013-14"
     key_columns: [FGA_LT_06, LT_06_PCT, NS_LT_06_PCT]
     note: 'Alternative rim metric incl. vs-expected (NS_ = normal shooting %). Player key is CLOSE_DEF_PERSON_ID.'
+  pt_defend_overall:
+    endpoint: LeagueDashPtDefend
+    params: {defense_category: Overall, per_mode_simple: Totals}
+    first_season: "2013-14"
+    key_columns: [D_FGM, D_FGA, D_FG_PCT, NORMAL_FG_PCT, PCT_PLUSMINUS]
+    note: 'Opponent FG% vs their normal FG% on all shots defended (PCT_PLUSMINUS < 0 = good). Tracking half of defensive impact for perimeter players. Verified 2026-12-02.'
+
+  # ---------- Rebounding tracking ----------
+  pt_rebounding:
+    endpoint: LeagueDashPtStats
+    params: {pt_measure_type: Rebounding, per_mode_simple: Totals, player_or_team: Player}
+    first_season: "2013-14"
+    key_columns: [REB_CONTEST, REB_CONTEST_PCT, OREB_CONTEST, DREB_CONTEST, REB_CHANCES]
+    note: 'REB_CONTEST_PCT = share of a player''s rebounds that were contested -> Connector hustle category.'
 
   # ---------- Synergy play types ----------
   synergy:
@@ -140,3 +158,32 @@ datasets:
     params: {measure_type_detailed_defense: Base, per_mode_detailed: Totals}
     first_season: "2013-14"
     note: 'Team GP per season -> league-average games for qualified scaling; team totals for BLK%/STL% context.'
+
+  # ---------- Playoffs ----------
+  # season_type overrides settings.season_type for these datasets. Play-in games
+  # are a separate season type on NBA.com and are NOT included.
+  playoff_player_game_logs:
+    endpoint: LeagueGameLog
+    params: {player_or_team_abbreviation: P}
+    season_type: Playoffs
+    first_season: "2013-14"
+    note: 'One row per player-game -> player_playoff_stints (team-specific playoff minutes).'
+  playoff_team_game_logs:
+    endpoint: LeagueGameLog
+    params: {player_or_team_abbreviation: T}
+    season_type: Playoffs
+    first_season: "2013-14"
+    note: 'One row per team-game -> series won, rounds reached, champion (16 teams/season verified).'
+
+# Non-NBA.com sources (own fetch code, not nba_api)
+external_apis:
+  pbpstats_totals:
+    url: https://api.pbpstats.com/get-totals/nba
+    params: {SeasonType: Regular Season, Type: Player}
+    first_season: "2013-14"
+    note: >
+      pbpstats.com player totals from NBA play-by-play. Keyed by NBA.com player ID (EntityId),
+      traded players combined (verified 2013-14: 482 rows = NBA base table). Zones (from the
+      pbpstats library source): AtRim < 4 ft, ShortMidRange 4-14 ft, LongMidRange >= 14 ft,
+      Corner3 / Arc3 by court y-coordinate. Missing keys = 0. Credit "via pbpstats.com".
+      Used for: unassisted FGM% outside the rim, charge fouls drawn, loose-ball fouls drawn.

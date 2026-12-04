@@ -2,7 +2,30 @@
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+
+# data: downloaded or built locally by the pipeline (see README)
 data/raw/**
 data/processed/**
 data/external/**
 !data/**/.gitkeep
+
+# logs and caches
+*.log
+**/cache/
+
+# chart code, fonts and old chart drafts: kept locally, not published
+src/viz/
+src/article1_figures.py
+assets/
+reports/figures/
+
+# chart outputs: publish only the PNG figures
+#   outputs/archetype_visual_review/figures/*.png   (review gallery)
+#   outputs/archetype_publication/figures/*.png     (revised figures used in the article)
+outputs/**
+!outputs/archetype_visual_review/
+!outputs/archetype_visual_review/figures/
+!outputs/archetype_visual_review/figures/*.png
+!outputs/archetype_publication/
+!outputs/archetype_publication/figures/
+!outputs/archetype_publication/figures/*.png

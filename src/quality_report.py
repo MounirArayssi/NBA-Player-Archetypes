@@ -1,4 +1,4 @@
-"""Phase 1.6: data quality report for data/processed/player_seasons.parquet.
+"""Data quality report for data/processed/player_seasons.parquet.
 
     .venv/Scripts/python -m src.quality_report
 
@@ -8,7 +8,8 @@ Prints the report and saves it to reports/data_quality.md. Sections:
   3. Synergy: share of qualified players not listed per play type
   4. Basketball-Reference matching
   5. Spot checks for selected players
-  6. Automatic warnings
+  6. Playoff results (champions, finalists) from team_seasons.parquet
+  7. Automatic warnings
 """
 import re
 
@@ -38,8 +39,11 @@ GROUPS = {
     "tracking: drives": r"^pt_drv_",
     "tracking: catch&shoot": r"^pt_cs_",
     "tracking: pull-up": r"^pt_pu_",
+    "tracking: rebounding": r"^pt_reb_",
     "rim protection": r"^rim_",
     "defense <6ft": r"^lt6_",
+    "defense overall vs exp.": r"^dov_",
+    "pbpstats (counts)": r"^pbp_(?!.*PctAssisted)",
     "play types (POSS)": r"^syn_[a-z]+_POSS$",
     "hustle": r"^hus_",
     "matchups": r"^mu_",
@@ -173,18 +177,42 @@ def section_spot(ps: pd.DataFrame) -> str:
             "3PA rate": r["fg3a_rate"], "3PA/100": r["fg3a_per100"],
             "corner3 share": r["corner3_share"], "RA FGA share": r["ra_fga_share"],
             "%FGM unassisted": r["scr_PCT_UAST_FGM"],
+            "%FGM unast. outside rim": r["unast_fgm_pct_nonrim"],
             "touches/100": r["pt_poss_TOUCHES_p100"], "sec/touch": r["pt_poss_AVG_SEC_PER_TOUCH"],
             "pot. AST/100": r["pt_pass_POTENTIAL_AST_p100"], "drives/100": r["pt_drv_DRIVES_p100"],
             "C&S 3PA/100": r["pt_cs_CATCH_SHOOT_FG3A_p100"],
             "top play types": r.apply(top3, axis=1),
             "rim contests/100": r["rim_DEF_RIM_FGA_p100"], "opp FG% at rim": r["rim_DEF_RIM_FG_PCT"],
             "BLK/100": r["p100_BLK"], "STL/100": r["p100_STL"],
+            "opp FG% vs exp. (all)": r["dov_PCT_PLUSMINUS"],
             "deflections/100": r.get("hus_DEFLECTIONS_p100"), "screen ast/100": r.get("hus_SCREEN_ASSISTS_p100"),
+            "charges drawn/100": r["pbp_ChargeFoulsDrawn_p100"],
+            "contested reb share": r["pt_reb_REB_CONTEST_PCT"],
             "guarding G/F/C": r[["mu_pct_G", "mu_pct_F", "mu_pct_C"]].apply(
                 lambda x: "" if x.isna().all() else "/".join(f"{v:.0%}" for v in x), axis=1),
         }).T
         out.append(f"### {name}\n\n" + md_table(view, floatfmt="{:.3g}"))
     return "\n\n".join(out)
+
+
+def section_playoffs() -> str:
+    ts = pd.read_parquet(path("processed") / "team_seasons.parquet")
+    st = pd.read_parquet(path("processed") / "player_playoff_stints.parquet")
+    ts["W_PCT"] = ts["W"] / ts["GP"]
+    rows = []
+    for s, g in ts.groupby("SEASON"):
+        champ = g[g["CHAMPION"]].iloc[0]
+        runner = g[g["FINALIST"] & ~g["CHAMPION"]].iloc[0]
+        top7 = (st[(st["SEASON"] == s) & (st["TEAM_ID"] == champ["TEAM_ID"])]
+                .nlargest(7, "PO_MIN")["PLAYER_NAME"].tolist())
+        rows.append({"season": s, "champion": champ["TEAM_NAME"],
+                     "champ W-L": f"{champ['W']}-{champ['L']}", "finalist": runner["TEAM_NAME"],
+                     "playoff teams": int(g["MADE_PLAYOFFS"].sum()),
+                     "teams win% >= .610": int((g["W_PCT"] >= 0.610).sum()),
+                     "won 1+ series": int((g["PO_SERIES_WON"] >= 1).sum()),
+                     "champion top 7 by playoff minutes": ", ".join(top7)})
+    return ("## 6. Playoff results (from NBA.com playoff game logs; play-in excluded)\n\n"
+            + md_table(pd.DataFrame(rows), index=False))
 
 
 def code_is_incomplete(play_type: str, season: str) -> bool:
@@ -197,11 +225,15 @@ def section_warnings(ps: pd.DataFrame) -> str:
     notes = ["- Known/expected: `adv_TM_TOV_PCT` and `adv_E_TOV_PCT` are on a 0-100 scale "
              "(NBA.com convention); every other *_PCT column is a 0-1 fraction.",
              "- Known/expected: eFG% / TS% above 1 occur only in tiny samples (e.g. 2-for-2 on 3s), "
-             "so range checks below use qualified players only."]
+             "so range checks below use qualified players only.",
+             "- Known/expected (not range-checked): `*_PCT_PLUSMINUS` are signed differences; "
+             "`pt_reb_*_CHANCE_PCT_ADJ` (NBA.com adjusted rebound chance %) can slightly exceed 1; "
+             "`pt_drv_DRIVE_PTS_PCT` is not a 0-1 share."]
     q_ps = ps[ps["qualified"]]
     # Fractions that should lie in [0, 1]
     frac_cols = [c for c in ps.select_dtypes("number").columns
-                 if "PCT" in c and "TOV_PCT" not in c[-8:]
+                 if "PCT" in c and "TOV_PCT" not in c[-8:] and "PLUSMINUS" not in c
+                 and not c.endswith("CHANCE_PCT_ADJ") and c != "pt_drv_DRIVE_PTS_PCT"
                  and c not in ("PG_PCT", "SG_PCT", "SF_PCT", "PF_PCT", "C_PCT")]
     for c in frac_cols:
         bad = q_ps[(q_ps[c] < 0) | (q_ps[c] > 1.0001)]
@@ -252,7 +284,7 @@ def section_warnings(ps: pd.DataFrame) -> str:
                          "looks incomplete that season"
                          + (" [handled: unlisted left missing]" if code_is_incomplete(pt, un.index[i]) else
                             " [NOT handled: add to endpoints.yaml synergy.incomplete_player_data]"))
-    return ("## 6. Automatic warnings\n\n" + "\n".join(notes) + "\n\n"
+    return ("## 7. Automatic warnings\n\n" + "\n".join(notes) + "\n\n"
             + ("\n".join(w) if w else "No other warnings."))
 
 
@@ -262,7 +294,7 @@ def main() -> None:
               f"{len(ps):,} player-seasons x {ps.shape[1]} columns; "
               f"{int(ps['qualified'].sum()):,} qualified; seasons {ps['SEASON'].min()} to {ps['SEASON'].max()}.")
     report = "\n\n".join([header, section_counts(ps), section_missing(ps), section_synergy(ps),
-                          section_bbref(ps), section_spot(ps), section_warnings(ps)]) + "\n"
+                          section_bbref(ps), section_spot(ps), section_playoffs(), section_warnings(ps)]) + "\n"
     OUT.write_text(report, encoding="utf-8")
     # Terminal: everything except the very wide per-column detail table.
     print(re.sub(r"<details>.*?</details>", "(per-column table: see reports/data_quality.md)",
